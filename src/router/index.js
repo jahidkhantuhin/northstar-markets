@@ -1,87 +1,41 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
-
-import store from '@/store/index'
-
-import OldHome from '../views/Old-Home.vue'
-import Home from '@/components/Home.vue'
-import Portfolio from '@/components/Portfolio/Portfolio.vue'
-import Stocks from '@/components/Stocks/Stocks.vue'
-import Signup from '@/components/Auth/signup.vue'
-import Signin from '@/components/Auth/signin.vue'
-
-
-Vue.use(VueRouter)
+import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-  
   {
     path: '/',
-    name: 'home',
-    component: Home,
-    beforeEnter (to, from, next) {
-      if (store.state.idToken) {
-        next()
-      } else {
-        next('/signin')
-      }
-    }
+    name: 'overview',
+    component: () => import('@/views/Dashboard.vue'),
+    meta: { title: 'Overview' },
+  },
+  {
+    path: '/markets',
+    name: 'markets',
+    component: () => import('@/views/Markets.vue'),
+    meta: { title: 'Markets' },
   },
   {
     path: '/portfolio',
     name: 'portfolio',
-    component: Portfolio,
-    beforeEnter (to, from, next) {
-      if (store.state.idToken) {
-        next()
-      } else {
-        next('/signin')
-      }
-    }
+    component: () => import('@/views/Portfolio.vue'),
+    meta: { title: 'Portfolio' },
   },
   {
-    path: '/stocks',
-    name: 'stocks',
-    component: Stocks,
-    beforeEnter (to, from, next) {
-      if (store.state.idToken) {
-        next()
-      } else {
-        next('/signin')
-      }
-    }
+    path: '/activity',
+    name: 'activity',
+    component: () => import('@/views/Activity.vue'),
+    meta: { title: 'Activity' },
   },
-  {
-    path: '/old-home',
-    name: 'old-home',
-    component: OldHome
-  },
-  
   {
     path: '/about',
     name: 'about',
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () => import(/* webpackChunkName: "about" */ '../views/About.vue')
+    component: () => import('@/views/About.vue'),
+    meta: { title: 'About' },
   },
-  {
-    path: '/signup',
-    name: 'signup',
-    component: Signup
-  },
-  {
-    path: '/signin',
-    name: 'signin',
-    component: Signin
-  }
-  
+  { path: '/:pathMatch(.*)*', redirect: { name: 'overview' } },
 ]
 
-const router = new VueRouter({
-  mode: 'history',
-  base: process.env.BASE_URL,
-  routes
+export default createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior: () => ({ top: 0 }),
 })
-
-export default router
