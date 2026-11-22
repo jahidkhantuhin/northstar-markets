@@ -24,6 +24,10 @@ Northstar turns a small stock-trading exercise into a complete, presentation-rea
 
 ## Product tour
 
+![Northstar Markets product tour showing the account overview, markets, portfolio, trade activity, and order previews](docs/media/northstar-overview.gif)
+
+[Browse the full-page screenshots](docs/media/screenshots), including the buy and sell order previews.
+
 | Workspace     | What it does                                                                                 |
 | ------------- | -------------------------------------------------------------------------------------------- |
 | **Overview**  | Account value, buying power, positions, returns, and a market watch in one glance.           |
