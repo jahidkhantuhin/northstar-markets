@@ -1,12 +1,6 @@
-<div align="center">
-
 # Northstar Markets
 
-### A thoughtful paper-trading experience, built for the next move.
-
-**A polished, responsive market dashboard and full stack engineering portfolio project by Jahid Khan.**
-
-[Explore the demo](#quick-start) · [What you can do](#product-tour) · [Architecture](#architecture) · [Run it](#quick-start)
+A browser-based paper-trading workspace for learners who want to explore sample stocks, place simulated orders, and track a portfolio without a brokerage account.
 
 ![Vue 3](https://img.shields.io/badge/Vue.js-3-42b883?logo=vuedotjs&logoColor=white)
 ![Vite](https://img.shields.io/badge/Build-Vite-646cff?logo=vite&logoColor=white)
@@ -14,117 +8,120 @@
 ![License](https://img.shields.io/badge/License-MIT-167a55)
 ![Demo](https://img.shields.io/badge/Mode-Paper%20trading-6b8f71)
 
-</div>
-
----
-
-Northstar turns a small stock-trading exercise into a complete, presentation-ready product experience. Open it and you land in a populated dashboard. Search the market, place a simulated order, inspect the resulting position, and follow the transaction through your activity history. No account, API key, or live service is needed to give a convincing product walkthrough.
-
-> **A portfolio project by Jahid Khan** · Sample quotes are illustrative and delayed by design. No real orders are placed, and Northstar is not investment advice.
-
 ## Product tour
 
 ![Northstar Markets product tour showing the account overview, markets, portfolio, trade activity, and order previews](docs/media/northstar-overview.gif)
 
-[Browse the full-page screenshots](docs/media/screenshots), including the buy and sell order previews.
+Find a stock in Markets, preview an order, then see how the holding and trade history change. [Browse all seven full-page screenshots](docs/media/screenshots), including the buy and sell order previews.
 
-| Workspace     | What it does                                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------- |
-| **Overview**  | Account value, buying power, positions, returns, and a market watch in one glance.           |
-| **Markets**   | Search by company or ticker, filter by sector, compare daily moves, and simulate buy orders. |
-| **Portfolio** | Review holdings, weighted average cost, unrealized return, allocation, and sell positions.   |
-| **Activity**  | Inspect every order with side, quantity, price, value, and timestamp; filter buys and sells. |
-| **About**     | Product notes, implementation overview, demo guidance, and a one-click reset.                |
+## Key features
 
-### Built for a useful live walkthrough
+- Search sample stocks by company or ticker and filter the market by sector.
+- Preview and place simulated whole-share buy and sell orders with buying-power and position checks.
+- Track cash, holdings, unrealized returns, and allocation from one portfolio.
+- Review the trade history and filter it by buys or sells.
+- Simulate a market close to change local sample prices, or reset the account from About.
 
-- Starts with a credible example account: diversified positions, realistic buying power, and a seeded trade history.
-- Every trade updates cash, quantity, weighted average cost, market value, portfolio allocation, and activity.
-- Input validation prevents fractional shares, overspending, and selling shares the account does not own.
-- “Simulate market close” moves the sample market and makes the dashboard update in place.
-- State saves to this browser, so a refresh preserves the demo. Reset it from **About** whenever you want to start fresh.
-- Responsive navigation, cards, filters, tables, dialogs, and reduced-motion support adapt to small screens.
+| View      | What you can do                                                                     |
+| --------- | ----------------------------------------------------------------------------------- |
+| Overview  | Review account value, buying power, positions, and the market watch.                |
+| Markets   | Search or filter stocks, compare sample price changes, and buy shares.              |
+| Portfolio | Inspect holdings, average cost, unrealized returns, and allocation, or sell shares. |
+| Activity  | Review trade quantities, prices, values, and timestamps.                            |
+| About     | Read about the demo and reset its data.                                             |
 
-## Quick start
+## Tech stack
 
-**Requirements:** Node.js 20.19 or newer and npm.
-
-```bash
-git clone https://github.com/jahidkhantuhin/northstar-markets.git
-cd northstar-markets
-npm install
-npm run dev
-```
-
-Open the local URL printed by Vite. The demo works without configuring Firebase or connecting a market-data provider.
-
-### Production build
-
-```bash
-npm run build
-```
-
-The static site is written to `dist/`. To host it with Firebase Hosting, select your own Firebase project with `firebase use --add`, then run `firebase deploy --only hosting`. The included hosting rewrite supports the app's client-side routes. The database rules intentionally deny all reads and writes; the demo stores state locally and does not need database access.
-
-### Trade logic checks
-
-```bash
-npm test
-```
-
-The unit suite covers weighted cost basis, insufficient funds, whole-share validation, sale proceeds, and position removal.
+| Area                  | Technologies                          |
+| --------------------- | ------------------------------------- |
+| Frontend              | Vue 3, Vue Router, JavaScript, CSS    |
+| State and persistence | Pinia, browser local storage          |
+| Build and testing     | Vite, Vitest, Prettier                |
+| Optional deployment   | Firebase Hosting for the static build |
 
 ## Architecture
 
+Vue Router selects and lazy-loads the active view. The views call the [Pinia store](src/store/index.js) directly for market data, account totals, and simulated orders.
+
 ```mermaid
 flowchart LR
-  UI[Vue views and components] --> ROUTER[Vue Router]
-  ROUTER --> STORE[Pinia store]
-  STORE --> DOMAIN[Trade and portfolio rules]
-  STORE --> SEED[Curated sample market]
-  STORE --> BROWSER[Browser localStorage]
-  DOMAIN --> VIEWS[Dashboard · Markets · Portfolio · Activity]
+  Shell[Vue application shell] --> Router[Vue Router]
+  Router --> Views[Lazy-loaded views]
+  Views --> Store[Pinia market store]
+  Seed[Synthetic market seed] --> Store
+  Store --> Storage[Browser local storage]
 ```
 
-```text
-src/
-├── data/                  Curated, clearly simulated market instruments
-├── router/                Named routes and lazy-loaded pages
-├── store/                 Pinia trading state, validation, calculations, persistence
-├── views/                 Overview, markets, portfolio, activity, about
-├── App.vue                Responsive application shell and navigation
-└── main.js                Vue application entry point
-tests/                     Unit coverage for core trade and portfolio rules
-public/                    HTML shell and static assets
-firebase.json              Optional Firebase Hosting configuration
-database.rules.json        Secure deny-by-default database rules
+The store initializes the demo from [sample instruments](src/data/stocks.js) and saves account changes to the browser. Its getters derive holdings and account values from the current market prices. The app runs without a backend, database connection, or API credentials.
+
+## Engineering decisions
+
+- **Centralize trading rules.** The store checks whole-share quantities, available cash, and holdings before updating an order. Buys recalculate weighted average cost. A partial sale leaves the remaining cost basis unchanged, and a full sale removes the position.
+- **Persist the demo in the browser.** This makes a reload useful without an account or external service. Unreadable saved data falls back to the seed, and storage failures leave the in-memory demo usable. Changes stay in the same browser.
+- **Keep the simulation explicit.** Quotes are synthetic, and **Simulate market close** changes them locally. Firebase configuration can host the static app without adding authentication or data access.
+- **Provide accessible interaction basics.** Search and filter controls have labels, order previews use dialog roles, toast updates use a status region, and the stylesheet respects reduced-motion preferences.
+
+## Getting started
+
+Use **Node.js 22.12 or later in the 22.x series** and npm for the full development, build, and test workflow. From the repository root:
+
+```bash
+npm ci
+npm run dev
 ```
 
-The application uses Vue 3, Pinia, Vue Router, and Vite. Feature pages are lazy-loaded, trading rules live in one store, and local persistence is isolated behind store actions.
+Open the URL printed by Vite. No app-specific environment variables are needed.
 
-## Design and engineering choices
+### Static build and optional Firebase deployment
 
-- **Demo-first, local by default:** sample state and local persistence make a fresh clone immediately useful. No credentials or personal data are bundled.
-- **Explicit domain actions:** the Pinia store is the source of truth for balances, positions, orders, and market updates.
-- **Lazy-loaded pages:** each workspace view is loaded through a named route.
-- **Accessible interactions:** controls have labels, dialogs expose dialog semantics, status changes are announced, and motion respects user preferences.
-- **Fail-closed Firebase database rules:** hosting configuration is reusable, while data access is denied until an owner deliberately designs and deploys authenticated rules.
+```bash
+npm run build
+npm run preview
+```
 
-## Deploy to Firebase Hosting
+Serve `dist/` with an app fallback for client-side routes. To deploy to Firebase Hosting, install and authenticate the Firebase CLI, select your own project with `firebase use --add`, then run `firebase deploy --only hosting` after building. The [hosting configuration](firebase.json) rewrites route requests to `index.html`. The checked-in [Realtime Database rules](database.rules.json) deny reads and writes. A hosting-only deploy does not deploy those rules.
 
-1. Create or select a Firebase project in your own account.
-2. Install and authenticate the Firebase CLI if needed.
-3. From this repository, run `firebase use --add` and select your project. This writes the project alias to your local `.firebaserc`.
-4. Run `npm run build` and `firebase deploy --only hosting`.
+## Guided walkthrough
 
-Firebase Hosting serves the static build. The app itself does **not** connect to Firebase Authentication, Realtime Database, or a brokerage API. Add a real backend only with appropriate authentication, authorization, validation, and tests; never enable public database writes for convenience.
+1. Open **Markets**, search for **AAPL**, choose **Trade**, and preview or confirm a simulated buy.
+2. Open **Portfolio** to see the quantity, average cost, and allocation. Try selling part of a holding to see the quantity change.
+3. Open **Activity** to find the simulated orders. Refresh to check browser persistence, or open **About** to reset the demo.
 
-## Roadmap
+## Quality baseline
 
-- Add end-to-end coverage for persistence, route navigation, and responsive interactions.
-- Add an opt-in market-data service behind a server-side adapter, with loading, stale-data, and failure states.
-- Add authenticated, per-user cloud portfolios after defining a secure backend and database rules.
+```bash
+npm test
+npm run build
+```
+
+The four [Vitest cases](tests/market-store.spec.js) passed locally. They cover buy-side weighted average cost, insufficient buying power, rejection of fractional buys, and sale proceeds with position removal. The production build also passed locally. `npm run format` applies Prettier to the configured files.
+
+Run `npm run check` to check formatting, run Vitest, and build the app. The [Quality checks workflow](.github/workflows/quality.yml) runs the same command on pushes and pull requests.
+
+### Pre-push hook
+
+After installing dependencies, enable the hook once per clone:
+
+```bash
+git config --local core.hooksPath .githooks
+```
+
+Git blocks the push if any quality check fails.
+
+## Known limitations and roadmap
+
+- The app uses synthetic quotes and illustrative charts. It does not receive live or delayed quotes or place real orders. It is not investment advice.
+- Portfolios are local to one browser. The app has no accounts, server-side persistence, or brokerage integration.
+- The unit suite covers the store. Browser persistence, route navigation, and keyboard dialog behavior are candidates for end-to-end coverage.
+
+Future work includes an opt-in market-data adapter and authenticated cloud portfolios after defining server-side validation, authorization, and secure data access.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT License](LICENSE).
+
+## Author
+
+**Jahid Khan Tuhin** · Full-stack JavaScript engineer
+
+[LinkedIn](https://www.linkedin.com/in/jahidkhantuhin/)
